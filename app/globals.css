@@ -1,0 +1,344 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   PIRMIN MATTLE — DESIGN TOKENS
+   Dark-first. Lime is an accent, never a surface.
+   ───────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Palette */
+  --color-obsidian: #101010;
+  --color-obsidian-2: #161616;      /* raised surface */
+  --color-obsidian-3: #1e1e1d;      /* hover surface */
+  --color-bone: #f0efea;            /* warm white */
+  --color-bone-2: #e4e3dc;          /* light-section surface */
+  --color-lime: #b8f34a;
+  --color-lime-dim: #8fc22e;        /* lime on light backgrounds (contrast) */
+  --color-concrete: #777777;        /* decorative / large text only on obsidian */
+  --color-concrete-light: #9a9a96;  /* small text on obsidian — AA 7:1 */
+  --color-concrete-dark: #5c5c58;   /* small text on bone — AA 6:1 */
+  --color-line: rgb(240 239 234 / 0.12);
+  --color-line-strong: rgb(240 239 234 / 0.28);
+  --color-line-dark: rgb(16 16 16 / 0.14);
+
+  /* Type families (CSS vars injected by next/font) */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Fluid type scale — display sizes scale with the viewport, UI sizes stay calm */
+  --text-mega: clamp(4rem, 15.5vw, 17rem);
+  --text-mega--line-height: 0.82;
+  --text-mega--letter-spacing: -0.065em;
+  --text-display: clamp(3rem, 9vw, 9.5rem);
+  --text-display--line-height: 0.88;
+  --text-display--letter-spacing: -0.055em;
+  --text-headline: clamp(2.25rem, 5.4vw, 5.5rem);
+  --text-headline--line-height: 0.95;
+  --text-headline--letter-spacing: -0.045em;
+  --text-title: clamp(1.5rem, 2.6vw, 2.5rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.03em;
+  --text-lead: clamp(1.125rem, 1.5vw, 1.4rem);
+  --text-lead--line-height: 1.45;
+  --text-lead--letter-spacing: -0.01em;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.12em;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --duration-fast: 180ms;
+  --duration-base: 420ms;
+  --duration-slow: 900ms;
+
+  /* Layout */
+  --spacing-gutter: clamp(1rem, 3.2vw, 3rem);
+  --spacing-section: clamp(6rem, 16vw, 14rem);
+  --spacing-nav: 4.5rem;
+}
+
+/* ─── Base ─────────────────────────────────────────────────── */
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --page-max: 1680px;
+  }
+  /* Phones get their own display scale instead of a shrunken desktop one */
+  @media (width < 48rem) {
+    :root {
+      --text-mega: 21vw;
+      --text-display: clamp(2.75rem, 13vw, 4.5rem);
+    }
+  }
+
+  html {
+    background: var(--color-obsidian);
+    color: var(--color-bone);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: var(--spacing-nav);
+  }
+
+  body {
+    min-height: 100svh;
+    background: var(--color-obsidian);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-obsidian);
+  }
+
+  /* Visible, on-brand focus — never remove without replacement */
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+  [data-theme="light"] :focus-visible {
+    outline-color: var(--color-obsidian);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+
+  img, video, canvas { display: block; max-width: 100%; }
+}
+
+/* ─── Surfaces ─────────────────────────────────────────────── */
+
+@layer components {
+  /* Light sections flip the palette locally; the cursor reads data-theme later. */
+  [data-theme="light"] {
+    background: var(--color-bone);
+    color: var(--color-obsidian);
+    color-scheme: light;
+  }
+
+  /* Subtle film grain on dark surfaces — adds material, costs nothing */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* ─── Utilities ────────────────────────────────────────────── */
+
+@utility container-page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* 12-col editorial grid; children place themselves with col-start/col-span */
+@utility grid-editorial {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--spacing-gutter);
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  text-transform: uppercase;
+}
+
+@utility hairline {
+  border-color: var(--color-line);
+  [data-theme="light"] & { border-color: var(--color-line-dark); }
+}
+
+/* Underline redraws left→right on hover */
+@keyframes underline {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Hero intro — short (≤1.4s total), never blocks reading; content is in the DOM from the first paint */
+@keyframes line-up {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scroll-tick {
+  0% { transform: translateY(-100%); }
+  70%, 100% { transform: translateY(320%); }
+}
+.hero-line { animation: line-up 1.1s var(--ease-out-expo) both; }
+.hero-reveal { animation: fade-up 0.9s var(--ease-out-expo) both; }
+.scroll-tick { animation: scroll-tick 2.2s var(--ease-in-out-quart) infinite; }
+
+/* ─── Motion system: scroll reveals ────────────────────────────
+   Hidden start states apply only after JS marks <html class="motion-ready">,
+   so without JS (or before hydration) all content is simply visible. */
+
+.motion-ready [data-reveal="fade"]:not(.is-in) { opacity: 0; transform: translateY(28px); }
+[data-reveal="fade"] {
+  transition: opacity 1s var(--ease-out-expo), transform 1.2s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.motion-ready [data-reveal="clip"]:not(.is-in) { clip-path: inset(100% 0 0 0); }
+.motion-ready [data-reveal="clip"]:not(.is-in) > * { transform: scale(1.12); }
+[data-reveal="clip"] {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.4s var(--ease-in-out-quart);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="clip"] > * {
+  transition: transform 1.8s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-word-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.2em; margin-bottom: -0.2em; }
+.reveal-word { display: inline-block; transition: transform 1.1s var(--ease-out-expo); transition-delay: var(--reveal-delay, 0ms); }
+.motion-ready [data-reveal="words"]:not(.is-in) .reveal-word { transform: translateY(110%); }
+
+/* ─── Custom cursor ─────────────────────────────────────────── */
+
+/* Native cursor is hidden only while the custom one is active (fine pointer, JS running). */
+.has-custom-cursor,
+.has-custom-cursor * { cursor: none !important; }
+/* Text fields keep the native caret cursor — the custom one steps aside there. */
+.has-custom-cursor :is(input, textarea, select, [contenteditable="true"], [data-cursor="native"]),
+.has-custom-cursor :is(input, textarea, select, [contenteditable="true"], [data-cursor="native"]) * { cursor: auto !important; }
+.has-custom-cursor :is(input[type="text"], input[type="email"], input[type="search"], textarea, [contenteditable="true"]) { cursor: text !important; }
+
+.cursor {
+  --c-fg: var(--color-bone);
+  --c-bg: var(--color-obsidian);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out-expo);
+}
+.cursor[data-visible="true"] { opacity: 1; }
+.cursor[data-theme="light"] { --c-fg: var(--color-obsidian); --c-bg: var(--color-bone); }
+.cursor[data-state="native"] { opacity: 0; }
+
+.cursor-dot,
+.cursor-ring { position: fixed; left: 0; top: 0; will-change: transform; }
+
+.cursor-dot::before {
+  content: "";
+  position: absolute;
+  left: -3px; top: -3px;
+  width: 6px; height: 6px;
+  border-radius: 999px;
+  background: var(--c-fg);
+  transition: transform 300ms var(--ease-out-expo), background-color 200ms;
+}
+
+/* The ring is a 40px circle; states change its size/fill via transform on the inner shape. */
+.cursor-ring-shape {
+  position: absolute;
+  left: -20px; top: -20px;
+  width: 40px; height: 40px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c-fg) 55%, transparent);
+  transform: scale(var(--s, 0.85));
+  transition:
+    transform 500ms var(--ease-out-expo),
+    background-color 350ms var(--ease-out-expo),
+    border-color 350ms var(--ease-out-expo),
+    opacity 300ms var(--ease-out-expo);
+}
+
+.cursor-label {
+  position: absolute;
+  left: 0; top: 0;
+  translate: -50% -50%;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-obsidian);
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 250ms, scale 450ms var(--ease-out-expo);
+}
+
+/* link — ring opens */
+.cursor[data-state="link"] .cursor-ring-shape { --s: 1.3; border-color: var(--c-fg); }
+.cursor[data-state="link"] .cursor-dot::before { transform: scale(0.5); }
+
+/* magnetic — the ring dissolves into the element (which leans toward the pointer); the dot turns lime */
+.cursor[data-state="magnetic"] .cursor-ring-shape { --s: 0.35; opacity: 0; }
+.cursor[data-state="magnetic"] .cursor-dot::before { transform: scale(1.35); background: var(--color-lime); }
+
+/* view / explore / discover — big disc with a label */
+.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"]) .cursor-ring-shape { --s: 2.4; }
+.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"]) .cursor-dot::before { transform: scale(0); }
+.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"]) .cursor-label { opacity: 1; scale: 1; }
+
+.cursor[data-state="view"] .cursor-ring-shape { background: var(--color-lime); border-color: var(--color-lime); }
+.cursor[data-state="explore"] .cursor-ring-shape { background: var(--color-bone); border-color: var(--color-bone); }
+.cursor[data-state="discover"] .cursor-ring-shape { background: color-mix(in srgb, var(--c-bg) 35%, transparent); border-color: var(--c-fg); backdrop-filter: blur(6px); }
+.cursor[data-state="discover"] .cursor-label { color: var(--c-fg); }
+
+/* press + click ripple */
+.cursor[data-pressed="true"] .cursor-ring-shape { --s: 0.6; }
+.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"])[data-pressed="true"] .cursor-ring-shape { --s: 2.1; }
+.cursor-ring::after {
+  content: "";
+  position: absolute;
+  left: -20px; top: -20px;
+  width: 40px; height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--color-lime);
+  opacity: 0;
+  pointer-events: none;
+}
+.cursor-click .cursor-ring::after { animation: cursor-ripple 600ms var(--ease-out-expo); }
+@keyframes cursor-ripple {
+  from { opacity: 0.9; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(1.9); }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+
+/* Page entrance (template.tsx) */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter { animation: page-enter 700ms var(--ease-out-expo) both; }
+
+/* ─── Reduced motion: kill non-essential movement globally ─── */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
