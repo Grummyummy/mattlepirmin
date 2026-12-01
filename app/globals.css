@@ -204,15 +204,12 @@
   transition-delay: var(--reveal-delay, 0ms);
 }
 
-.motion-ready [data-reveal="clip"]:not(.is-in) { clip-path: inset(100% 0 0 0); }
-.motion-ready [data-reveal="clip"]:not(.is-in) > * { transform: scale(1.12); }
-[data-reveal="clip"] {
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 1.4s var(--ease-in-out-quart);
-  transition-delay: var(--reveal-delay, 0ms);
-}
+/* The observed wrapper stays unclipped — Chrome treats an element fully hidden by its OWN
+   clip-path as not intersecting, so the reveal would never fire. The mask sits on the child. */
+.motion-ready [data-reveal="clip"]:not(.is-in) > * { clip-path: inset(100% 0 0 0); transform: scale(1.08); }
 [data-reveal="clip"] > * {
-  transition: transform 1.8s var(--ease-out-expo);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.4s var(--ease-in-out-quart), transform 1.8s var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -237,7 +234,7 @@
   transition: opacity 300ms var(--ease-out-expo);
 }
 .cursor[data-visible="true"] { opacity: 1; }
-.cursor[data-theme="light"] { --c-fg: var(--color-obsidian); --c-bg: var(--color-bone); }
+.cursor[data-surface="light"] { --c-fg: var(--color-obsidian); --c-bg: var(--color-bone); }
 .cursor[data-state="native"] { opacity: 0; }
 
 .cursor-dot,

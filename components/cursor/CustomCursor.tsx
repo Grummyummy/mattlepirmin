@@ -72,7 +72,9 @@ export function CustomCursor({ labels }: { labels: Labels }) {
     const resolve = (target: Element | null) => {
       hoverTarget = target;
       if (!target) return;
-      rootEl.dataset.theme = target.closest("[data-theme]")?.getAttribute("data-theme") === "light" ? "light" : "dark";
+      // Own attribute name: reusing data-theme would make the full-screen cursor layer match the
+      // [data-theme="light"] surface rule and paint the whole viewport bone.
+      rootEl.dataset.surface = target.closest("[data-theme]")?.getAttribute("data-theme") === "light" ? "light" : "dark";
 
       if (target.closest("input, textarea, select, [contenteditable='true'], [data-cursor='native']")) {
         releaseMagnet();
@@ -197,7 +199,7 @@ export function CustomCursor({ labels }: { labels: Labels }) {
       ref={root}
       aria-hidden
       data-state="default"
-      data-theme="dark"
+      data-surface="dark"
       data-visible="false"
       data-pressed="false"
       className="cursor pointer-events-none fixed inset-0 z-[200] hidden [@media(hover:hover)_and_(pointer:fine)]:block"
