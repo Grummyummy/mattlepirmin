@@ -10,11 +10,17 @@ export const heroInput = {
   scroll: 0,
   /** True while the pointer is over the sculpture (raycast). Read by the cursor in Phase 04. */
   hovering: false,
+  /** True while the last pointer was a mouse/pen (touch never attracts the surface). */
+  mouse: false,
 };
+
+/** Fired on window when the hidden chrome easter egg triggers — the DOM hero joins in. */
+export const CHROME_EGG_EVENT = "pm:chrome-egg";
 
 export function bindHeroInput(): () => void {
   const onPointer = (e: PointerEvent) => {
-    if (e.pointerType === "touch") return;
+    heroInput.mouse = e.pointerType !== "touch";
+    if (!heroInput.mouse) return;
     heroInput.px = (e.clientX / window.innerWidth) * 2 - 1;
     heroInput.py = -((e.clientY / window.innerHeight) * 2 - 1);
   };

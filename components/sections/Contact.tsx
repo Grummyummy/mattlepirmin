@@ -11,7 +11,8 @@ import { CopyButton, LocalTime } from "./ContactActions";
 type Props = { locale: Locale; t: Pick<Dictionary, "contact" | "common" | "a11y"> };
 
 /**
- * 04 — CONTACT. The closing statement: one huge line, one clear action, a few facts.
+ * 05 — CONTACT. A casual invitation to talk to a real person — not a sales pitch: one big question,
+ * one friendly line, one clear action, a few facts.
  * Only verified contact data is shown as fact; the rest is marked.
  */
 export function Contact({ locale, t }: Props) {
@@ -26,6 +27,9 @@ export function Contact({ locale, t }: Props) {
         <Label tone="accent">✳ {c.eyebrow}</Label>
       </Reveal>
       <RevealText as="h2" id="contact-title" text={c.title} className="mt-6 block max-w-[14ch] text-mega" />
+      <Reveal as="p" delay={150} className="mt-8 max-w-[38ch] text-lead text-muted md:mt-10">
+        {c.body}
+      </Reveal>
 
       <div className="grid-editorial mt-16 gap-y-12 md:mt-24">
         <Reveal delay={200} className="col-span-4 md:col-span-6">

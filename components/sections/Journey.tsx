@@ -3,90 +3,129 @@ import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import { journey } from "@/content/journey";
 import { Label } from "@/components/ui/Label";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { Reveal, RevealText } from "@/components/motion/Reveal";
+import { RevealText, Reveal } from "@/components/motion/Reveal";
+import { MediaFrame } from "@/components/work/MediaFrame";
+import { JourneyTrack } from "./JourneyTrack";
 
 type Props = { locale: Locale; t: Pick<Dictionary, "journey" | "common"> };
 
 const pad = (n: number) => String(n).padStart(2, "0");
+const tones = ["concrete", "chrome", "bone", "lime"] as const;
 
 /**
- * 03 — MY JOURNEY. A vertical timeline: one rail, one node per milestone.
- * The rail fills with scroll progress; past milestones light up (CSS reads --progress).
+ * 03 — MY JOURNEY. A horizontal timeline.
+ *  · Desktop (≥ 768px wide, ≥ 640px tall, motion allowed): the section pins; scrolling down moves the track sideways.
+ *    A rail runs through every milestone, nodes light up as they pass, a thin lime line at the bottom fills.
+ *  · Mobile, reduced motion, no JS: the same track is a native horizontal scroller with snap points.
+ * The DOM is identical in both modes — JourneyTrack only measures and writes transforms/variables.
  * Milestones come from content/journey.ts — only confirmed events, the rest are marked slots.
  */
 export function Journey({ locale, t }: Props) {
   const j = t.journey;
+  const total = pad(journey.length);
+
   return (
-    <section id="journey" data-section aria-labelledby="journey-title" className="container-page py-(--spacing-section)">
-      <SectionHeader index="03" label={j.label} />
-      <div className="grid-editorial mt-12 gap-y-8 md:mt-16">
-        <RevealText as="h2" id="journey-title" text={j.title} className="col-span-4 block text-display md:col-span-8" />
-        <Reveal as="p" delay={200} className="col-span-4 self-end text-lead text-muted md:col-span-4">
-          {j.intro}
-        </Reveal>
-      </div>
+    <section id="journey" data-section aria-labelledby="journey-title" className="journey relative">
+      <div className="journey-frame flex flex-col py-(--spacing-section)">
+        <div className="container-page">
+          <SectionHeader index="03" label={j.label} />
+        </div>
 
-      <div className="relative mt-16 md:mt-24" data-progress="0.7,0.55">
-        {/* Rail — sits on the node column on every breakpoint */}
-        <span aria-hidden className="absolute bottom-0 left-[0.4375rem] top-0 w-px [mask-image:linear-gradient(to_bottom,black_75%,transparent)] bg-line md:left-[calc(25%+0.4375rem)]" />
-        <span
-          aria-hidden
-          className="journey-fill absolute bottom-0 left-[0.4375rem] top-0 w-px origin-top bg-accent-fg [mask-image:linear-gradient(to_bottom,black_75%,transparent)] md:left-[calc(25%+0.4375rem)]"
-        />
-
-        <ol>
-          {journey.map((m, i) => {
-            const title = m.title?.[locale];
-            const period = m.current ? j.now : (m.period?.[locale] ?? null);
-            return (
-              <Reveal
-                as="li"
-                key={m.id}
-                data-progress="0.7,0.6"
-                delay={i * 80}
-                aria-current={m.current ? "step" : undefined}
-                className="relative grid grid-cols-[1rem_minmax(0,1fr)] gap-x-6 py-10 md:grid-cols-[25%_1rem_minmax(0,1fr)] md:gap-x-0 md:py-14"
-              >
-                {/* Period — left column on desktop, above the title on mobile */}
-                <div className="col-start-2 row-start-1 md:col-start-1 md:pr-10 md:text-right">
-                  {period ? (
-                    <Label tone={m.current ? "accent" : "default"}>{period}</Label>
-                  ) : (
-                    <Label>— {j.dateFollows}</Label>
-                  )}
-                </div>
-
-                {/* Node */}
-                <span aria-hidden className="col-start-1 row-span-2 row-start-1 flex justify-center pt-1 md:col-start-2">
-                  {m.current ? (
-                    <span className="relative flex size-3.5">
-                      <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-40 motion-reduce:hidden" />
-                      <span className="relative size-3.5 rounded-full bg-accent" />
-                    </span>
-                  ) : (
-                    <span className={`relative size-3.5 rounded-full border border-line-strong bg-bg ${title ? "" : "border-dashed"}`}>
-                      {/* Lights up once the scroll fill reaches this milestone */}
-                      <span className="journey-node-on absolute -inset-px rounded-full border border-accent-fg" />
-                    </span>
-                  )}
-                </span>
-
-                <div className="col-start-2 row-start-2 mt-3 md:col-start-3 md:row-start-1 md:mt-0 md:pl-10">
-                  <Label className="mb-3 block">{pad(i + 1)}</Label>
-                  {title ? (
-                    <p className={`max-w-[24ch] font-display ${m.current ? "text-headline" : "text-title"}`}>{title}</p>
-                  ) : (
-                    <p className="max-w-[44ch] text-muted">
-                      <Label as="span">{t.common.placeholder}</Label> — {j.placeholder}
-                    </p>
-                  )}
-                  {m.body ? <p className="mt-4 max-w-[48ch] text-muted">{m.body[locale]}</p> : null}
-                </div>
+        <div
+          className="journey-track mt-10 md:mt-14"
+          role="region"
+          aria-label={j.timeline}
+          tabIndex={0}
+        >
+          <div className="journey-inner flex w-max items-stretch">
+          {/* Opening panel: the section title travels with the track */}
+          <div className="journey-intro flex shrink-0 flex-col justify-between gap-10 pr-[12vw]">
+            <RevealText as="h2" id="journey-title" text={j.title} className="block max-w-[8ch] text-display" />
+            <div>
+              <Reveal as="p" delay={200} className="max-w-[26ch] text-lead text-muted">
+                {j.intro}
               </Reveal>
-            );
-          })}
-        </ol>
+              <Label className="mt-6 flex items-center gap-3">
+                <span className="hidden md:inline">{j.scroll}</span>
+                <span className="md:hidden">{j.swipe}</span>
+                <span aria-hidden className="journey-nudge inline-block">→</span>
+              </Label>
+            </div>
+          </div>
+
+          <ol className="relative flex shrink-0">
+            {/* Rail through all nodes */}
+            <span aria-hidden className="absolute left-0 right-0 top-[0.4375rem] h-px bg-line" />
+            {journey.map((m, i) => {
+              const title = m.title?.[locale];
+              const period = m.current ? j.now : (m.period?.[locale] ?? null);
+              return (
+                <li
+                  key={m.id}
+                  data-journey-item
+                  aria-current={m.current ? "step" : undefined}
+                  className="journey-item relative w-[min(26rem,78vw)] shrink-0 snap-start pr-[clamp(2rem,6vw,6rem)]"
+                >
+                  {/* Node on the rail */}
+                  <span aria-hidden className="relative flex size-3.5">
+                    {m.current ? (
+                      <>
+                        <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-40 motion-reduce:hidden" />
+                        <span className="relative size-3.5 rounded-full bg-accent" />
+                      </>
+                    ) : (
+                      <span className={`relative size-3.5 rounded-full border border-line-strong bg-bg ${title ? "" : "border-dashed"}`}>
+                        <span className="journey-node-on absolute -inset-px rounded-full border border-accent-fg bg-accent-fg/20" />
+                      </span>
+                    )}
+                  </span>
+
+                  <div className="journey-card mt-8">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <Label tone={m.current ? "accent" : "default"}>{period ?? `— ${j.dateFollows}`}</Label>
+                      <Label>
+                        {pad(i + 1)} / {total}
+                      </Label>
+                    </div>
+
+                    {/* Room for a personal image — placeholder until a real one exists */}
+                    <MediaFrame
+                      media={{ kind: "placeholder", ratio: "4/3", tone: tones[i % tones.length] }}
+                      locale={locale}
+                      placeholderLabel={j.image}
+                      className="journey-media mt-5"
+                    />
+
+                    {title ? (
+                      <p className={`mt-6 max-w-[22ch] font-display ${m.current ? "text-title text-fg" : "text-title"}`}>{title}</p>
+                    ) : (
+                      <p className="mt-6 max-w-[34ch] text-muted">
+                        <Label as="span">{t.common.placeholder}</Label> — {j.placeholder}
+                      </p>
+                    )}
+                    {m.body ? <p className="mt-4 max-w-[40ch] text-muted">{m.body[locale]}</p> : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          </div>
+        </div>
+
+        {/* Progress — a thin line that fills as the timeline is travelled */}
+        <div className="container-page mt-10 md:mt-14" aria-hidden>
+          <div className="flex items-center gap-6">
+            <Label>{j.progress}</Label>
+            <span className="relative h-px flex-1 bg-line">
+              <span className="journey-bar absolute inset-0 origin-left bg-accent-fg" />
+            </span>
+            <Label className="tabular-nums">
+              <span data-journey-count>01</span> / {total}
+            </Label>
+          </div>
+        </div>
       </div>
+      <JourneyTrack />
     </section>
   );
 }

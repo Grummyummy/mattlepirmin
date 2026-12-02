@@ -7,6 +7,15 @@ export type ChromeUniforms = {
   uAmp: { value: number };
   /** Twist along the vertical axis (radians per unit height). */
   uTwist: { value: number };
+  /** Object-space direction toward the cursor — the surface swells toward it. */
+  uPointer: { value: THREE.Vector3 };
+  /** 0…1 strength of that swell (cursor distance / hover). */
+  uPull: { value: number };
+  /** Click ripple: where it started (object-space direction) and seconds since. */
+  uRippleDir: { value: THREE.Vector3 };
+  uRippleAge: { value: number };
+  /** Easter egg: 0 = sculpture, 1 = fully melted puddle; negative overshoots tall on the rebound. */
+  uMelt: { value: number };
 };
 
 /**
@@ -24,6 +33,11 @@ export function createChromeMaterial(): { material: THREE.MeshPhysicalMaterial; 
     uTime: { value: 0 },
     uAmp: { value: 0.2 },
     uTwist: { value: 0.55 },
+    uPointer: { value: new THREE.Vector3(0, 0, 1) },
+    uPull: { value: 0 },
+    uRippleDir: { value: new THREE.Vector3(0, 0, 1) },
+    uRippleAge: { value: 99 },
+    uMelt: { value: 0 },
   };
 
   const material = new THREE.MeshPhysicalMaterial({
@@ -45,6 +59,11 @@ export function createChromeMaterial(): { material: THREE.MeshPhysicalMaterial; 
         uniform float uTime;
         uniform float uAmp;
         uniform float uTwist;
+        uniform vec3 uPointer;
+        uniform float uPull;
+        uniform vec3 uRippleDir;
+        uniform float uRippleAge;
+        uniform float uMelt;
         ${simplexNoise3D}
 
         mat2 rot2(float a) { float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
@@ -71,6 +90,29 @@ export function createChromeMaterial(): { material: THREE.MeshPhysicalMaterial; 
           // 4 · frozen spiral, breathing very slowly
           float tw = pos.y * uTwist + sin(t * 0.18) * 0.25;
           pos.xz = rot2(tw) * pos.xz;
+
+          vec3 n = normalize(pos);
+
+          // 5 · the surface swells toward the cursor, like liquid drawn by a magnet
+          float facing = max(dot(n, uPointer), 0.0);
+          float bulge = pow(facing, 5.0) * uPull;
+          pos += n * bulge * (0.3 + 0.08 * snoise(n * 3.0 + t * 0.7));
+
+          // 6 · click ripple: a ring that travels across the surface and dies out
+          float ang = acos(clamp(dot(n, uRippleDir), -1.0, 1.0));
+          float front = uRippleAge * 2.4;
+          float ring = exp(-pow((ang - front) * 2.6, 2.0)) * exp(-uRippleAge * 1.3);
+          pos += n * ring * sin((ang - front) * 14.0) * 0.075;
+
+          // 7 · melt (easter egg): squash, spread, drip — then spring back
+          float m = uMelt;
+          if (abs(m) > 0.001) {
+            pos.y *= 1.0 - 0.55 * m;
+            pos.xz *= 1.0 + 0.32 * m;
+            float drip = pow(max(-n.y, 0.0), 1.4) * (0.55 + 0.45 * snoise(vec3(n.xz * 4.0, t * 0.5)));
+            pos.y -= drip * max(m, 0.0) * 0.85;
+            pos += n * snoise(n * 2.2 + vec3(0.0, t * 0.9, 0.0)) * max(m, 0.0) * 0.22;
+          }
           return pos;
         }`,
       )
@@ -94,7 +136,7 @@ export function createChromeMaterial(): { material: THREE.MeshPhysicalMaterial; 
   };
 
   // Distinct cache key so three never reuses an unmodified program for this material.
-  material.customProgramCacheKey = () => "liquid-chrome-v1";
+  material.customProgramCacheKey = () => "liquid-chrome-v2";
 
   return { material, uniforms };
 }

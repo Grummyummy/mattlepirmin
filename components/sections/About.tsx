@@ -4,10 +4,11 @@ import { Label } from "@/components/ui/Label";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal, RevealText } from "@/components/motion/Reveal";
 import { MediaFrame } from "@/components/work/MediaFrame";
+import { Button } from "@/components/ui/Button";
+import { DisciplineList } from "./DisciplineList";
+import { Portrait } from "./Portrait";
 
 type Props = { locale: Locale; t: Pick<Dictionary, "about" | "caseStudy" | "common"> };
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * 04 — ABOUT ME. Personal, not a CV: portrait, his own words, a "currently" snapshot, disciplines.
@@ -29,9 +30,9 @@ export function About({ locale, t }: Props) {
         <div className="grid-editorial mt-12 gap-y-12 md:mt-20">
           {/* Portrait — tall, slightly parallaxed against the text column */}
           <div className="col-span-4 md:col-span-4 md:row-span-2" data-parallax="0.05">
-            <Reveal variant="clip" data-cursor="discover">
+            <Portrait hello={a.hello}>
               <MediaFrame media={{ kind: "placeholder", ratio: "4/5", tone: "concrete" }} locale={locale} placeholderLabel={a.portrait} />
-            </Reveal>
+            </Portrait>
           </div>
 
           <div className="col-span-4 md:col-span-7 md:col-start-6">
@@ -39,6 +40,11 @@ export function About({ locale, t }: Props) {
             <Reveal as="p" delay={200} className="mt-10 max-w-[38ch] text-lead">{a.bio}</Reveal>
             <Reveal as="p" delay={260} className="mt-6 max-w-[48ch] text-muted">
               <Label>{t.common.placeholder}</Label> — {a.bioPlaceholder}
+            </Reveal>
+            <Reveal delay={320} className="mt-10">
+              <Button href={`/${locale}/about`} variant="outline">
+                {a.more}
+              </Button>
             </Reveal>
           </div>
 
@@ -64,19 +70,11 @@ export function About({ locale, t }: Props) {
             <Reveal>
               <Label as="h3">{a.disciplines}</Label>
             </Reveal>
-            <ol className="mt-4 border-t hairline lg:columns-2 lg:gap-x-(--spacing-gutter)">
-              {a.disciplineList.map((d, i) => (
-                <Reveal
-                  as="li"
-                  key={d}
-                  delay={i * 50}
-                  className="flex break-inside-avoid items-baseline gap-5 border-b hairline py-3 transition-[padding] duration-(--duration-base) ease-(--ease-out-expo) hover:pl-3"
-                >
-                  <Label className="w-6">{pad(i + 1)}</Label>
-                  <span className="font-display text-xl">{d}</span>
-                </Reveal>
-              ))}
-            </ol>
+            <DisciplineList
+              items={a.disciplineList}
+              locale={locale}
+              labels={{ placeholder: t.caseStudy.mediaPlaceholder, showPreview: a.showPreview, previewPlaceholder: a.previewPlaceholder }}
+            />
           </div>
 
           <Reveal delay={100} className="col-span-4 md:col-span-4 md:col-start-9">
