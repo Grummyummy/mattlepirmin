@@ -1,4 +1,4 @@
-# PIRMIN MATTLE — Portfolio
+# PIRMIN MATTLE Portfolio
 
 Personal portfolio of Pirmin Mattle. Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · React Three Fiber · Lenis.
 German and English throughout (`/de`, `/en`).
