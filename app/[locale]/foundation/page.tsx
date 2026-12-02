@@ -10,12 +10,14 @@ export const metadata: Metadata = { title: "Foundation", robots: { index: false,
 
 const colors = [
   { name: "Obsidian", hex: "#101010", cls: "bg-obsidian border border-line" },
-  { name: "Warm White", hex: "#F0EFEA", cls: "bg-bone" },
+  { name: "Warm White", hex: "#F0EFEA", cls: "bg-bone border border-line" },
   { name: "Electric Lime", hex: "#B8F34A", cls: "bg-lime" },
   { name: "Concrete", hex: "#777777", cls: "bg-concrete" },
-  { name: "Concrete Light — small text on dark", hex: "#9A9A96", cls: "bg-concrete-light" },
-  { name: "Concrete Dark — small text on light", hex: "#5C5C58", cls: "bg-concrete-dark" },
-];
+  { name: "Theme · bg", hex: "var(--bg)", cls: "bg-bg border border-line" },
+  { name: "Theme · fg", hex: "var(--fg)", cls: "bg-fg" },
+  { name: "Theme · muted (small text)", hex: "var(--muted)", cls: "bg-muted" },
+  { name: "Theme · accent text", hex: "var(--accent-fg)", cls: "bg-accent-fg" },
+]
 
 const type = [
   { token: "text-mega", sample: "Mattle.", note: "Space Grotesk 500 · clamp 4→17rem · −0.065em" },
@@ -38,7 +40,7 @@ export default function Foundation() {
       <section className="container-page pb-24" aria-labelledby="f-color">
         <SectionHeader index="A" label="Color" />
         <h2 id="f-color" className="sr-only">Color</h2>
-        <div className="mt-8 grid grid-cols-2 gap-px md:grid-cols-6">
+        <div className="mt-8 grid grid-cols-2 gap-px md:grid-cols-8">
           {colors.map((c) => (
             <div key={c.hex}>
               <div className={`aspect-[3/4] ${c.cls}`} />
@@ -89,29 +91,29 @@ export default function Foundation() {
         <SectionHeader index="F" label="Cursor & motion" />
         <h2 id="f-cursor" className="sr-only">Cursor states</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <div data-cursor="view" className="flex aspect-[4/3] items-end bg-obsidian-2 p-5">
+          <div data-cursor="view" className="flex aspect-[4/3] items-end bg-bg-2 p-5">
             <Label>data-cursor=&quot;view&quot; — project preview</Label>
           </div>
           <div data-cursor="discover" className="flex aspect-[4/3] items-end bg-[linear-gradient(135deg,#2a2a28,#121212)] p-5">
             <Label>data-cursor=&quot;discover&quot; — image</Label>
           </div>
-          <div className="flex aspect-[4/3] flex-col justify-between bg-obsidian-2 p-5">
+          <div className="flex aspect-[4/3] flex-col justify-between bg-bg-2 p-5">
             <Label>native — text input</Label>
             <input
               type="text"
               placeholder="Type here — native caret"
-              className="border-b border-line-strong bg-transparent py-2 text-bone outline-none placeholder:text-concrete focus:border-lime"
+              className="border-b border-line-strong bg-transparent py-2 text-fg outline-none placeholder:text-faint focus:border-accent-fg"
             />
           </div>
         </div>
-        <p className="mt-8 max-w-[60ch] text-concrete-light">
+        <p className="mt-8 max-w-[60ch] text-muted">
           Plain text stays selectable — try selecting this sentence. Links like{" "}
-          <a href="#f-cursor" className="underline decoration-line-strong underline-offset-4 hover:decoration-lime">this one</a>{" "}
+          <a href="#f-cursor" className="underline decoration-line-strong underline-offset-4 hover:decoration-accent-fg">this one</a>{" "}
           open the ring; buttons above are magnetic.
         </p>
       </section>
 
-      <section data-theme="light" className="py-24" aria-labelledby="f-light">
+      <section data-surface="inverse" className="py-24" aria-labelledby="f-light">
         <div className="container-page">
           <SectionHeader index="D" label="Light surface" />
           <h2 id="f-light" className="mt-10 text-headline">Contrast, on purpose.</h2>

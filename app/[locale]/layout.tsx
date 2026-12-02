@@ -9,6 +9,8 @@ import { Navigation } from "@/components/layout/Navigation";
 import { Footer } from "@/components/layout/Footer";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { CustomCursor } from "@/components/cursor/CustomCursor";
+import { LOADER_SCRIPT, THEME_SCRIPT } from "@/lib/theme-script";
+import { Loader } from "@/components/motion/Loader";
 
 // Self-hosted at build time by next/font — no request to Google from the visitor (GDPR).
 const display = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-space-grotesk", display: "swap" });
@@ -21,8 +23,11 @@ export function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#101010",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#101010" },
+    { media: "(prefers-color-scheme: light)", color: "#f0efea" },
+  ],
+  colorScheme: "dark light",
 };
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
@@ -59,19 +64,24 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const dict = await getDictionary(locale);
 
   return (
-    <html lang={localeTags[locale].html} className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    // data-theme is set by THEME_SCRIPT before React hydrates → suppress the expected attribute mismatch.
+    <html lang={localeTags[locale].html} className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + LOADER_SCRIPT }} />
+      </head>
       <body id="top">
         <a
           href="#main"
-          className="label fixed left-4 top-4 z-[100] -translate-y-[200%] bg-lime px-4 py-3 text-obsidian focus:translate-y-0"
+          className="label fixed left-4 top-4 z-[100] -translate-y-[200%] bg-accent px-4 py-3 text-on-accent focus:translate-y-0"
         >
           {dict.a11y.skipToContent}
         </a>
         <MotionProvider>
-          <Navigation locale={locale} nav={dict.nav} a11y={dict.a11y} />
+          <Navigation locale={locale} t={dict} />
           <main id="main">{children}</main>
           <Footer locale={locale} dict={dict} />
         </MotionProvider>
+        <Loader label={dict.loader.label} />
         <CustomCursor labels={dict.cursor} />
       </body>
     </html>

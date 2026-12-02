@@ -19,9 +19,9 @@ const base =
 
 const variants: Record<Variant, string> = {
   solid:
-    "h-12 rounded-full bg-bone px-6 text-obsidian hover:bg-lime [[data-theme=light]_&]:bg-obsidian [[data-theme=light]_&]:text-bone [[data-theme=light]_&]:hover:bg-lime [[data-theme=light]_&]:hover:text-obsidian",
+    "h-12 rounded-full bg-fg px-6 text-bg hover:bg-accent hover:text-on-accent",
   outline:
-    "h-12 rounded-full border border-line-strong px-6 hover:border-bone hover:bg-bone hover:text-obsidian [[data-theme=light]_&]:border-obsidian/30 [[data-theme=light]_&]:hover:bg-obsidian [[data-theme=light]_&]:hover:text-bone",
+    "h-12 rounded-full border border-line-strong px-6 hover:border-fg hover:bg-fg hover:text-bg",
   text: "h-auto py-1",
 };
 

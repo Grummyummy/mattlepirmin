@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+import { useTheme } from "@/lib/theme";
+import { signalHeroReady } from "@/components/motion/loading";
 import { HeroFallback } from "./HeroFallback";
 
 // three.js is split into its own chunk and only fetched in the browser — the hero text never waits for it.
@@ -34,10 +36,13 @@ export function HeroCanvas() {
   const [quality, setQuality] = useState<"high" | "low">("high");
   const [ready, setReady] = useState(false);
   const reducedMotion = useReducedMotion();
+  const theme = useTheme();
 
   useEffect(() => {
     setSource(wrapper.current?.closest("section") ?? null);
-    setSupport(detectWebGL() ? "webgl" : "none");
+    const webgl = detectWebGL();
+    setSupport(webgl ? "webgl" : "none");
+    if (!webgl) signalHeroReady(); // nothing heavy to wait for
     setQuality(detectQuality());
   }, []);
 
@@ -65,7 +70,7 @@ export function HeroCanvas() {
     >
       {support === "none" ? (
         <div className="absolute inset-0 flex items-start justify-center pt-[14vh] md:justify-end md:pr-[12vw] md:pt-[12vh]">
-          <HeroFallback className="h-[44vh] w-auto opacity-90 md:h-[62vh]" />
+          <HeroFallback className="h-[44vh] w-auto text-fg opacity-90 md:h-[62vh]" />
         </div>
       ) : null}
 
@@ -73,7 +78,13 @@ export function HeroCanvas() {
         <div
           className={`hero-canvas absolute inset-0 transition-opacity duration-[1600ms] ease-(--ease-out-expo) ${ready ? "opacity-100" : "opacity-0"}`}
         >
-          <HeroScene eventSource={source} quality={quality} reducedMotion={reducedMotion} onReady={() => setReady(true)} />
+          <HeroScene
+            theme={theme}
+            eventSource={source}
+            quality={quality}
+            reducedMotion={reducedMotion}
+            onReady={() => setReady(true)}
+          />
         </div>
       ) : null}
     </div>

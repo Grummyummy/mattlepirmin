@@ -1,25 +1,21 @@
 @import "tailwindcss";
 
+/* Devices with a real mouse/trackpad — hover previews only make sense here; touch gets tap-to-reveal. */
+@custom-variant pointer-fine (@media (hover: hover) and (pointer: fine));
+
 /* ─────────────────────────────────────────────────────────────
    PIRMIN MATTLE — DESIGN TOKENS
-   Dark-first. Lime is an accent, never a surface.
+   Two deliberately designed themes (dark = primary, light = its own
+   relationships, not an inversion). Lime is an accent, never a surface.
    ───────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Palette */
+  /* Palette — fixed brand colours (use for art/swatches; UI uses the semantic tokens below) */
   --color-obsidian: #101010;
-  --color-obsidian-2: #161616;      /* raised surface */
-  --color-obsidian-3: #1e1e1d;      /* hover surface */
-  --color-bone: #f0efea;            /* warm white */
-  --color-bone-2: #e4e3dc;          /* light-section surface */
+  --color-bone: #f0efea;
+  --color-bone-2: #e4e3dc;
   --color-lime: #b8f34a;
-  --color-lime-dim: #8fc22e;        /* lime on light backgrounds (contrast) */
-  --color-concrete: #777777;        /* decorative / large text only on obsidian */
-  --color-concrete-light: #9a9a96;  /* small text on obsidian — AA 7:1 */
-  --color-concrete-dark: #5c5c58;   /* small text on bone — AA 6:1 */
-  --color-line: rgb(240 239 234 / 0.12);
-  --color-line-strong: rgb(240 239 234 / 0.28);
-  --color-line-dark: rgb(16 16 16 / 0.14);
+  --color-concrete: #777777;
 
   /* Type families (CSS vars injected by next/font) */
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
@@ -27,7 +23,7 @@
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
 
   /* Fluid type scale — display sizes scale with the viewport, UI sizes stay calm */
-  --text-mega: clamp(4rem, 15.5vw, 17rem);
+  --text-mega: clamp(4rem, min(15.5vw, 28svh), 17rem); /* height cap: landscape phones */
   --text-mega--line-height: 0.82;
   --text-mega--letter-spacing: -0.065em;
   --text-display: clamp(3rem, 9vw, 9.5rem);
@@ -59,11 +55,72 @@
   --spacing-nav: 4.5rem;
 }
 
+/* Semantic tokens → utilities (bg-bg, text-fg, text-muted, border-line, bg-accent, text-accent-fg …).
+   `inline` keeps the var() reference so the values follow the active theme. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-on-accent: var(--on-accent);
+}
+
+/* ─── Themes ──────────────────────────────────────────────────
+   html[data-theme] is set before first paint (inline script in the layout).
+   [data-surface="inverse"] flips the theme locally — one deliberate change of
+   temperature per page, whichever theme is active. */
+
+:root,
+[data-theme="dark"],
+[data-theme="light"] [data-surface="inverse"] {
+  --bg: #101010;
+  --bg-2: #171716;
+  --bg-3: #1f1f1d;
+  --fg: #f0efea;
+  --muted: #9a9a96;          /* small text on dark — AA ≈ 6.7:1 */
+  --faint: #6b6b67;          /* decorative only */
+  --line: rgb(240 239 234 / 0.12);
+  --line-strong: rgb(240 239 234 / 0.28);
+  --accent: #b8f34a;         /* lime fill */
+  --accent-fg: #b8f34a;      /* lime as text — fine on dark */
+  --on-accent: #101010;
+  color-scheme: dark;
+}
+
+[data-theme="light"],
+[data-theme="dark"] [data-surface="inverse"] {
+  --bg: #f0efea;
+  --bg-2: #e7e6e0;
+  --bg-3: #dddcd5;
+  --fg: #101010;
+  --muted: #5c5c58;          /* small text on warm white — AA ≈ 6:1 */
+  --faint: #a3a29c;
+  --line: rgb(16 16 16 / 0.12);
+  --line-strong: rgb(16 16 16 / 0.3);
+  --accent: #b8f34a;         /* lime stays lime as a fill / marker … */
+  --accent-fg: #3f6a06;      /* … but text accents use a deep lime for contrast (≈ 6:1) */
+  --on-accent: #101010;
+  color-scheme: light;
+}
+
+/* No-JS first visit: follow the OS until a choice exists */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #f0efea; --bg-2: #e7e6e0; --bg-3: #dddcd5; --fg: #101010; --muted: #5c5c58; --faint: #a3a29c;
+    --line: rgb(16 16 16 / 0.12); --line-strong: rgb(16 16 16 / 0.3); --accent-fg: #3f6a06; color-scheme: light;
+  }
+}
+
 /* ─── Base ─────────────────────────────────────────────────── */
 
 @layer base {
   :root {
-    color-scheme: dark;
     --page-max: 1680px;
   }
   /* Phones get their own display scale instead of a shrunken desktop one */
@@ -75,8 +132,8 @@
   }
 
   html {
-    background: var(--color-obsidian);
-    color: var(--color-bone);
+    background: var(--bg);
+    color: var(--fg);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scroll-padding-top: var(--spacing-nav);
@@ -84,7 +141,8 @@
 
   body {
     min-height: 100svh;
-    background: var(--color-obsidian);
+    background: var(--bg);
+    color: var(--fg);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
@@ -93,18 +151,15 @@
   }
 
   ::selection {
-    background: var(--color-lime);
-    color: var(--color-obsidian);
+    background: var(--accent);
+    color: var(--on-accent);
   }
 
-  /* Visible, on-brand focus — never remove without replacement */
+  /* Visible, on-brand focus — lime on dark, ink on light */
   :focus-visible {
-    outline: 2px solid var(--color-lime);
+    outline: 2px solid var(--accent-fg);
     outline-offset: 4px;
     border-radius: 2px;
-  }
-  [data-theme="light"] :focus-visible {
-    outline-color: var(--color-obsidian);
   }
 
   h1, h2, h3 {
@@ -120,14 +175,12 @@
 /* ─── Surfaces ─────────────────────────────────────────────── */
 
 @layer components {
-  /* Light sections flip the palette locally; the cursor reads data-theme later. */
-  [data-theme="light"] {
-    background: var(--color-bone);
-    color: var(--color-obsidian);
-    color-scheme: light;
+  [data-surface="inverse"] {
+    background: var(--bg);
+    color: var(--fg);
   }
 
-  /* Subtle film grain on dark surfaces — adds material, costs nothing */
+  /* Subtle film grain — adds material, costs nothing */
   .grain::after {
     content: "";
     position: absolute;
@@ -137,6 +190,7 @@
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
+  [data-theme="light"] .grain::after { opacity: 0.08; mix-blend-mode: multiply; }
 }
 
 /* ─── Utilities ────────────────────────────────────────────── */
@@ -167,8 +221,7 @@
 }
 
 @utility hairline {
-  border-color: var(--color-line);
-  [data-theme="light"] & { border-color: var(--color-line-dark); }
+  border-color: var(--line);
 }
 
 /* Underline redraws left→right on hover */
@@ -228,13 +281,13 @@
 .has-custom-cursor :is(input[type="text"], input[type="email"], input[type="search"], textarea, [contenteditable="true"]) { cursor: text !important; }
 
 .cursor {
-  --c-fg: var(--color-bone);
-  --c-bg: var(--color-obsidian);
+  /* Colours of the surface under the pointer — set inline by CustomCursor (theme + inverse sections) */
+  --c-fg: var(--fg);
+  --c-bg: var(--bg);
   opacity: 0;
   transition: opacity 300ms var(--ease-out-expo);
 }
 .cursor[data-visible="true"] { opacity: 1; }
-.cursor[data-surface="light"] { --c-fg: var(--color-obsidian); --c-bg: var(--color-bone); }
 .cursor[data-state="native"] { opacity: 0; }
 
 .cursor-dot,
@@ -274,7 +327,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--color-obsidian);
+  color: var(--on-accent);
   opacity: 0;
   scale: 0.6;
   transition: opacity 250ms, scale 450ms var(--ease-out-expo);
@@ -286,28 +339,32 @@
 
 /* magnetic — the ring dissolves into the element (which leans toward the pointer); the dot turns lime */
 .cursor[data-state="magnetic"] .cursor-ring-shape { --s: 0.35; opacity: 0; }
-.cursor[data-state="magnetic"] .cursor-dot::before { transform: scale(1.35); background: var(--color-lime); }
+.cursor[data-state="magnetic"] .cursor-dot::before { transform: scale(1.35); background: var(--accent); }
 
 /* view / explore / discover — big disc with a label */
-.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"]) .cursor-ring-shape { --s: 2.4; }
-.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"]) .cursor-dot::before { transform: scale(0); }
-.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"]) .cursor-label { opacity: 1; scale: 1; }
+.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"], [data-state="open"]) .cursor-ring-shape { --s: 2.4; }
+.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"], [data-state="open"]) .cursor-dot::before { transform: scale(0); }
+.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"], [data-state="open"]) .cursor-label { opacity: 1; scale: 1; }
 
-.cursor[data-state="view"] .cursor-ring-shape { background: var(--color-lime); border-color: var(--color-lime); }
-.cursor[data-state="explore"] .cursor-ring-shape { background: var(--color-bone); border-color: var(--color-bone); }
+.cursor[data-state="view"] .cursor-ring-shape { background: var(--accent); border-color: var(--accent); }
+.cursor[data-state="explore"] .cursor-ring-shape { background: var(--c-fg); border-color: var(--c-fg); }
+.cursor[data-state="explore"] .cursor-label { color: var(--c-bg); }
+/* Menu rows fill with --fg on hover, so the OPEN disc takes the opposite colour to stay visible */
+.cursor[data-state="open"] .cursor-ring-shape { background: var(--c-bg); border-color: var(--c-bg); }
+.cursor[data-state="open"] .cursor-label { color: var(--c-fg); }
 .cursor[data-state="discover"] .cursor-ring-shape { background: color-mix(in srgb, var(--c-bg) 35%, transparent); border-color: var(--c-fg); backdrop-filter: blur(6px); }
 .cursor[data-state="discover"] .cursor-label { color: var(--c-fg); }
 
 /* press + click ripple */
 .cursor[data-pressed="true"] .cursor-ring-shape { --s: 0.6; }
-.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"])[data-pressed="true"] .cursor-ring-shape { --s: 2.1; }
+.cursor:is([data-state="view"], [data-state="explore"], [data-state="discover"], [data-state="open"])[data-pressed="true"] .cursor-ring-shape { --s: 2.1; }
 .cursor-ring::after {
   content: "";
   position: absolute;
   left: -20px; top: -20px;
   width: 40px; height: 40px;
   border-radius: 999px;
-  border: 1px solid var(--color-lime);
+  border: 1px solid var(--accent);
   opacity: 0;
   pointer-events: none;
 }
@@ -329,6 +386,57 @@ html.lenis, html.lenis body { height: auto; }
 }
 .page-enter { animation: page-enter 700ms var(--ease-out-expo) both; }
 
+/* ─── Menu overlay ────────────────────────────────────────────
+   Opens as a curtain from the top; rows rise out of masks in sequence.
+   Hover/focus: the row fills from its baseline (Bessinski-style inversion). */
+.menu-panel {
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition: clip-path 800ms var(--ease-in-out-quart), visibility 0s linear 800ms;
+}
+.menu-panel[data-open="true"] {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition: clip-path 800ms var(--ease-in-out-quart), visibility 0s;
+}
+.menu-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 450ms var(--ease-out-expo);
+}
+.menu-row:hover::before,
+.menu-row:focus-visible::before { transform: scaleY(1); }
+.menu-row-mask { overflow: hidden; }
+.menu-row-in {
+  transform: translateY(105%);
+  transition: transform 500ms var(--ease-in-out-quart);
+}
+.menu-panel[data-open="true"] .menu-row-in {
+  transform: none;
+  transition: transform 1000ms var(--ease-out-expo);
+  transition-delay: calc(250ms + var(--i, 0) * 70ms);
+}
+.menu-meta { opacity: 0; transition: opacity 300ms; }
+.menu-panel[data-open="true"] .menu-meta { opacity: 1; transition: opacity 600ms 500ms; }
+
+/* ─── Theme transition ─────────────────────────────────────────
+   View Transitions: the new theme grows as a circle from the toggle.
+   Fallback (.theme-fade): a short colour cross-fade on every element. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal 700ms var(--ease-in-out-quart); }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0)); }
+}
+.theme-fade, .theme-fade * {
+  transition: background-color 450ms var(--ease-out-expo), color 450ms var(--ease-out-expo), border-color 450ms var(--ease-out-expo) !important;
+}
+
 /* ─── Reduced motion: kill non-essential movement globally ─── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -338,4 +446,58 @@ html.lenis, html.lenis body { height: auto; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── Work list preview (follows the cursor) ─────────────────── */
+.work-preview {
+  opacity: 0;
+  scale: 0.86;
+  transition: opacity 300ms var(--ease-out-expo), scale 600ms var(--ease-out-expo);
+}
+.work-preview[data-visible="true"] {
+  opacity: 1;
+  scale: 1;
+}
+.work-preview-item {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 700ms var(--ease-out-expo);
+}
+.work-preview-item[data-active="true"] {
+  clip-path: inset(0 0 0 0);
+}
+.work-preview-item > * {
+  scale: 1.15;
+  transition: scale 1000ms var(--ease-out-expo);
+}
+.work-preview-item[data-active="true"] > * {
+  scale: 1;
+}
+
+/* ── Scroll progress (set by MotionProvider) ────────────────────
+   Without JS everything shows its finished state. */
+[data-progress] { --progress: 1; }
+.motion-ready [data-progress] { --progress: 0; }
+
+/* Quote: words light up one after another as the quote scrolls through.
+   Each word knows its index (--i) and the word count (--n). */
+.quote-word {
+  /* Floor 0.46 keeps unlit words at ≥3:1 contrast (WCAG large text) on both quote surfaces */
+  opacity: clamp(0.46, calc((var(--progress) * (var(--n) + 2) - var(--i)) * 0.9), 1);
+}
+/* The key word carries the accent — it stays dimmed like the others until it is reached. */
+.quote-word[data-accent] { color: var(--accent-fg); }
+
+/* Journey: rail fills with progress; each node lights up once the fill has passed it. */
+.journey-fill { transform: scaleY(var(--progress)); }
+.journey-node-on { opacity: clamp(0, calc((var(--progress) - 0.25) * 6), 1); }
+
+/* ── Loading screen (only while html[data-loading] — see Loader.tsx) ── */
+.loader { display: none; }
+html[data-loading] .loader { display: block; }
+html.motion-ready[data-loading=""] { overflow: hidden; }
+/* Hero entrance waits behind the loader, then plays as it lifts */
+html[data-loading=""] :is(.hero-line, .hero-reveal) { animation-play-state: paused; }
+html[data-loading="done"] .loader { animation: loader-out 900ms var(--ease-out-expo) forwards; }
+@keyframes loader-out {
+  to { clip-path: inset(0 0 100% 0); }
 }

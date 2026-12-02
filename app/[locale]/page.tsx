@@ -5,11 +5,12 @@ import { Hero } from "@/components/hero/Hero";
 import { Intro } from "@/components/sections/Intro";
 import { SelectedWork } from "@/components/work/SelectedWork";
 import { About } from "@/components/sections/About";
-import { Experiments } from "@/components/sections/Experiments";
+import { Quote } from "@/components/sections/Quote";
+import { Journey } from "@/components/sections/Journey";
 import { Contact } from "@/components/sections/Contact";
 import { JsonLd } from "@/components/seo/JsonLd";
 
-/** Home: one continuous story — hero → intro → work → about → experiments → contact. */
+/** Home: one continuous story — hero → intro → work → quote → journey → about → contact. */
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(locale)) notFound();
@@ -21,8 +22,9 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <Hero t={t} />
       <Intro t={t} />
       <SelectedWork locale={locale} t={t} />
+      <Quote t={t} />
+      <Journey locale={locale} t={t} />
       <About locale={locale} t={t} />
-      <Experiments t={t} />
       <Contact locale={locale} t={t} />
     </>
   );

@@ -12,7 +12,7 @@ import type { Locale } from "@/lib/i18n/config";
 
 export type Localized<T = string> = Record<Locale, T>;
 
-export type CategoryKey = "digital" | "visual" | "photography" | "video" | "development" | "experiments";
+export type CategoryKey = "web" | "uiux" | "branding" | "graphic" | "photography" | "video" | "exploration";
 
 export type Media =
   | { kind: "placeholder"; ratio: string; tone: "chrome" | "lime" | "concrete" | "bone" }
@@ -33,15 +33,18 @@ export type Project = {
   story: {
     context: Localized | null;
     objective: Localized | null;
+    /** What Pirmin did himself — essential, since many projects are team or school work. */
+    contribution: Localized | null;
     process: Localized | null;
     decisions: Localized | null;
     result: Localized | null;
   };
   gallery: Media[];
-  tech: string[];
+  /** Design tools used, e.g. "Figma", "Photoshop", "Premiere Pro". */
+  tools: string[];
 };
 
-const emptyStory = { context: null, objective: null, process: null, decisions: null, result: null };
+const emptyStory = { context: null, objective: null, contribution: null, process: null, decisions: null, result: null };
 
 const slot = (n: number, category: CategoryKey, cover: Media, gallery: Media[]): Project => ({
   slug: `project-${String(n).padStart(2, "0")}`,
@@ -55,16 +58,16 @@ const slot = (n: number, category: CategoryKey, cover: Media, gallery: Media[]):
   cover,
   story: emptyStory,
   gallery,
-  tech: [],
+  tools: [],
 });
 
 export const projects: Project[] = [
-  slot(1, "digital", { kind: "placeholder", ratio: "16/10", tone: "chrome" }, [
+  slot(1, "web", { kind: "placeholder", ratio: "16/10", tone: "chrome" }, [
     { kind: "placeholder", ratio: "16/9", tone: "concrete" },
     { kind: "placeholder", ratio: "4/5", tone: "chrome" },
     { kind: "placeholder", ratio: "4/5", tone: "bone" },
   ]),
-  slot(2, "visual", { kind: "placeholder", ratio: "4/5", tone: "lime" }, [
+  slot(2, "branding", { kind: "placeholder", ratio: "4/5", tone: "lime" }, [
     { kind: "placeholder", ratio: "1/1", tone: "bone" },
     { kind: "placeholder", ratio: "1/1", tone: "lime" },
     { kind: "placeholder", ratio: "16/9", tone: "concrete" },
@@ -78,7 +81,7 @@ export const projects: Project[] = [
     { kind: "placeholder", ratio: "21/9", tone: "chrome" },
     { kind: "placeholder", ratio: "16/9", tone: "concrete" },
   ]),
-  slot(5, "development", { kind: "placeholder", ratio: "21/9", tone: "chrome" }, [
+  slot(5, "graphic", { kind: "placeholder", ratio: "21/9", tone: "chrome" }, [
     { kind: "placeholder", ratio: "16/10", tone: "concrete" },
     { kind: "placeholder", ratio: "16/10", tone: "lime" },
   ]),

@@ -32,7 +32,7 @@ export function HeroFallback({ className = "" }: { className?: string }) {
         d="M205 40c78 6 140 84 132 178-6 70-22 104 6 164 22 47-36 82-118 78C123 456 52 404 60 300c5-62 38-84 30-150C82 82 132 34 205 40Z"
         fill="url(#hf-rim)"
       />
-      <ellipse cx="200" cy="250" rx="215" ry="34" transform="rotate(-28 200 250)" fill="url(#hf-glass)" stroke="#f0efea" strokeOpacity="0.25" />
+      <ellipse cx="200" cy="250" rx="215" ry="34" transform="rotate(-28 200 250)" fill="url(#hf-glass)" stroke="currentColor" strokeOpacity="0.25" />
     </svg>
   );
 }

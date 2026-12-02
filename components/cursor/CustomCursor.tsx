@@ -13,16 +13,17 @@ import { heroInput } from "@/components/hero/scene/input";
  *   magnetic   [data-cursor="magnetic"]                   → ring dissolves into the element, dot turns lime, element leans toward the pointer
  *   view       [data-cursor="view"]                       → large lime disc with label
  *   discover   [data-cursor="discover"]                   → large outlined disc with label
+ *   open       [data-cursor="open"] (menu entries)        → large solid disc with label
  *   explore    over the 3D sculpture (raycast)            → large disc with label
  *   native     inputs, [data-cursor="native"]             → custom cursor steps aside
  * Labels come from data-cursor-label (localised) or the `labels` prop.
- * Colour follows the surface: bone on dark, obsidian on [data-theme="light"].
+ * Colour follows the surface under the pointer: its --fg/--bg tokens (active theme or an inverse section).
  *
  * Enabled only for fine, hovering pointers. Touch devices and coarse pointers keep the native cursor.
  */
 
-type Labels = { view: string; explore: string; discover: string };
-type State = "default" | "link" | "magnetic" | "view" | "discover" | "explore" | "native" | "hidden";
+type Labels = { view: string; explore: string; discover: string; open: string };
+type State = "default" | "link" | "magnetic" | "view" | "discover" | "explore" | "open" | "native" | "hidden";
 
 const MAGNET_STRENGTH = 0.32;
 const MAGNET_MAX = 14;
@@ -72,9 +73,10 @@ export function CustomCursor({ labels }: { labels: Labels }) {
     const resolve = (target: Element | null) => {
       hoverTarget = target;
       if (!target) return;
-      // Own attribute name: reusing data-theme would make the full-screen cursor layer match the
-      // [data-theme="light"] surface rule and paint the whole viewport bone.
-      rootEl.dataset.surface = target.closest("[data-theme]")?.getAttribute("data-theme") === "light" ? "light" : "dark";
+      // Read the surface tokens where the pointer is — follows theme switches and inverse sections.
+      const cs = getComputedStyle(target);
+      rootEl.style.setProperty("--c-fg", cs.getPropertyValue("--fg"));
+      rootEl.style.setProperty("--c-bg", cs.getPropertyValue("--bg"));
 
       if (target.closest("input, textarea, select, [contenteditable='true'], [data-cursor='native']")) {
         releaseMagnet();
@@ -86,6 +88,7 @@ export function CustomCursor({ labels }: { labels: Labels }) {
 
       if (kind === "view") { releaseMagnet(); return setState("view", text ?? labels.view); }
       if (kind === "discover") { releaseMagnet(); return setState("discover", text ?? labels.discover); }
+      if (kind === "open") { releaseMagnet(); return setState("open", text ?? labels.open); }
       if (kind === "magnetic" && tagged) {
         if (magnet !== tagged) releaseMagnet();
         magnet = reduced ? null : tagged;
@@ -199,7 +202,6 @@ export function CustomCursor({ labels }: { labels: Labels }) {
       ref={root}
       aria-hidden
       data-state="default"
-      data-surface="dark"
       data-visible="false"
       data-pressed="false"
       className="cursor pointer-events-none fixed inset-0 z-[200] hidden [@media(hover:hover)_and_(pointer:fine)]:block"

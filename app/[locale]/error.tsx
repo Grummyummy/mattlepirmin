@@ -21,7 +21,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
     <section className="container-page flex min-h-svh flex-col justify-end pb-16 pt-(--spacing-nav)">
       <Label tone="accent">Error{error.digest ? ` — ${error.digest}` : ""}</Label>
       <h1 className="mt-6 max-w-[14ch] text-display">{t.title}</h1>
-      <p className="mt-8 max-w-[44ch] text-lead text-concrete-light">{t.body}</p>
+      <p className="mt-8 max-w-[44ch] text-lead text-muted">{t.body}</p>
       <div className="mt-12 flex flex-wrap gap-4">
         <Button onClick={reset}>{t.retry}</Button>
         <Button variant="outline" href={`/${locale}`}>{t.home}</Button>

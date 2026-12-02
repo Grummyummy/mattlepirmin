@@ -10,6 +10,9 @@ import { useEffect, type ReactNode } from "react";
  *   · in-page anchors glide (and respect the fixed nav)
  *   · [data-reveal] elements animate in once when they enter the viewport
  *   · [data-parallax="0.1"] elements drift relative to scroll
+ *   · [data-progress] elements get `--progress` (0→1) while they travel through the viewport:
+ *     0 when their top reaches 85% of the viewport height, 1 when their bottom passes 45%.
+ *     Override with data-progress="start,end" (fractions of the viewport height).
  * Everything is off under prefers-reduced-motion; content is never hidden without JS
  * (the hidden start state only applies once <html> has .motion-ready).
  */
@@ -17,7 +20,7 @@ import { useEffect, type ReactNode } from "react";
 let lenis: Lenis | null = null;
 export const getLenis = () => lenis;
 
-function scrollToHash(hash: string, immediate = false) {
+export function scrollToHash(hash: string, immediate = false) {
   const target = hash && document.querySelector<HTMLElement>(decodeURIComponent(hash));
   if (!target) return false;
   // Nav offset comes from `scroll-padding-top` on <html>, which both Lenis and native scrolling honour.
@@ -41,7 +44,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element).closest?.("a[href*='#']") as HTMLAnchorElement | null;
-      if (!a || a.target === "_blank") return;
+      if (!a || a.target === "_blank" || a.closest("[data-menu]")) return; // the menu handles its own links
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
       if (scrollToHash(url.hash)) {
@@ -64,10 +67,33 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       }
     };
 
+    // Scroll progress: CSS reads --progress (quote highlighting, timeline fill, …)
+    const progressEls = Array.from(document.querySelectorAll<HTMLElement>("[data-progress]"));
+    const lastProgress = new WeakMap<HTMLElement, string>();
+    const applyProgress = () => {
+      const vh = window.innerHeight;
+      for (const el of progressEls) {
+        let value = "1";
+        if (!reduced) {
+          const [a, b] = (el.dataset.progress || "0.85,0.45").split(",").map(Number);
+          const r = el.getBoundingClientRect();
+          const start = vh * (a || 0.85);
+          const end = vh * (b || 0.45);
+          const p = (start - r.top) / Math.max(1, r.height + start - end);
+          value = Math.min(1, Math.max(0, p)).toFixed(4);
+        }
+        if (lastProgress.get(el) !== value) {
+          lastProgress.set(el, value);
+          el.style.setProperty("--progress", value);
+        }
+      }
+    };
+
     let frame = 0;
     const loop = (time: number) => {
       lenis?.raf(time);
       if (parallax.length) applyParallax();
+      if (progressEls.length) applyProgress();
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
@@ -78,6 +104,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       lenis?.destroy();
       lenis = null;
       parallax.forEach((el) => (el.style.translate = ""));
+      progressEls.forEach((el) => el.style.removeProperty("--progress"));
     };
   }, [pathname]);
 

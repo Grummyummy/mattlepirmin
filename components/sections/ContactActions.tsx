@@ -23,7 +23,7 @@ export function CopyButton({ value, label, done }: { value: string; label: strin
           /* clipboard blocked — the mailto link still works */
         }
       }}
-      className="label py-2 text-concrete-light transition-colors hover:text-lime"
+      className="label py-2 text-muted transition-colors hover:text-accent-fg"
     >
       <span aria-live="polite">{copied ? `✓ ${done}` : label}</span>
     </button>

@@ -8,6 +8,7 @@ import { createChromeMaterial } from "./chromeMaterial";
 import { heroInput } from "./input";
 
 type Props = {
+  theme: "dark" | "light";
   quality: "high" | "low";
   reducedMotion: boolean;
 };
@@ -18,7 +19,9 @@ const damp = THREE.MathUtils.damp;
  * The signature object: a liquid chrome core, sliced by a refracting glass lens.
  * Two materials, one silhouette — metal that flows, glass that bends what is behind it.
  */
-export function Sculpture({ quality, reducedMotion }: Props) {
+export function Sculpture({ theme, quality, reducedMotion }: Props) {
+  // What the glass "sees" behind itself — the page colour, so it never refracts a black void on a light page.
+  const pageColor = useMemo(() => new THREE.Color(theme === "light" ? "#f0efea" : "#101010"), [theme]);
   const rig = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const lens = useRef<THREE.Mesh>(null);
@@ -31,9 +34,16 @@ export function Sculpture({ quality, reducedMotion }: Props) {
 
   // Composition: right of the headline on wide screens, above it on portrait screens.
   const portrait = size.width / size.height < 0.9;
-  const baseX = portrait ? 0 : viewport.width * 0.2;
-  const baseY = portrait ? viewport.height * 0.23 : viewport.height * 0.06;
-  const baseScale = portrait ? Math.min(0.72, viewport.width / 3.9) : Math.min(1.08, viewport.height / 4.4);
+  // Short phones (e.g. iPhone SE) have less room above the headline → smaller and higher.
+  // Portrait tablets: the width cap would make it huge and push it into the header → cap by height too.
+  const short = portrait && window.innerHeight < 720;
+  const tablet = portrait && size.width >= 600;
+  const flat = !portrait && window.innerHeight < 520; // landscape phones: move out from under the name
+  const baseX = portrait ? 0 : viewport.width * (flat ? 0.3 : 0.2);
+  const baseY = portrait ? viewport.height * (short ? 0.3 : tablet ? 0.2 : 0.23) : viewport.height * (flat ? 0.16 : 0.06);
+  const baseScale = portrait
+    ? Math.min(0.72, viewport.width / 3.9, viewport.height / 6.8) * (short ? 0.7 : 1)
+    : Math.min(1.08, viewport.height / 4.4) * (flat ? 0.72 : 1);
 
   useFrame((state, dt) => {
     const t = reducedMotion ? 4.2 : state.clock.elapsedTime;
@@ -93,20 +103,22 @@ export function Sculpture({ quality, reducedMotion }: Props) {
               samples={6}
               resolution={768}
               backside={false}
+              background={pageColor}
               color="#f3f4ee"
               attenuationColor="#eef7dd"
               attenuationDistance={2.4}
             />
           ) : (
             // Cheap glass: no transmission pass — a clear, reflective sheet that still catches the studio lights.
+            // On light pages it would read as a grey disc, so it becomes a fainter, brighter sheet there.
             <meshPhysicalMaterial
-              color="#f3f4ee"
+              color={theme === "light" ? "#ffffff" : "#f3f4ee"}
               metalness={0}
               roughness={0.02}
               clearcoat={1}
-              envMapIntensity={1.6}
+              envMapIntensity={theme === "light" ? 0.9 : 1.6}
               transparent
-              opacity={0.16}
+              opacity={theme === "light" ? 0.07 : 0.16}
               depthWrite={false}
             />
           )}

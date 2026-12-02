@@ -6,9 +6,9 @@ type LabelProps<T extends ElementType> = {
 } & ComponentPropsWithoutRef<T>;
 
 const tones = {
-  muted: "text-concrete-light [[data-theme=light]_&]:text-concrete-dark",
+  muted: "text-muted",
   default: "",
-  accent: "text-lime [[data-theme=light]_&]:text-obsidian",
+  accent: "text-accent-fg",
 };
 
 /** Small mono uppercase label — technical metadata, numbering, captions. */

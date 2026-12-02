@@ -51,19 +51,20 @@ export function LanguageSwitcher({ current, groupLabel, className = "", onSwitch
         const active = locale === current;
         return (
           <span key={locale} className="flex items-center gap-1.5">
-            {i > 0 ? <span aria-hidden className="label text-concrete">/</span> : null}
+            {i > 0 ? <span aria-hidden className="label text-muted">/</span> : null}
             <a
               href={pathFor(locale)}
               hrefLang={locale}
               lang={locale}
               aria-current={active ? "true" : undefined}
-              aria-label={active ? undefined : localeSwitchLabels[locale]}
               onClick={(e) => handleClick(e, locale)}
               className={`label py-2 transition-colors duration-(--duration-fast) ${
-                active ? "text-bone" : "text-concrete-light hover:text-lime"
+                active ? "text-fg" : "text-muted hover:text-accent-fg"
               }`}
             >
               {locale.toUpperCase()}
+              {/* Visible text stays first in the accessible name (voice control: "click EN") */}
+              {active ? null : <span className="sr-only"> — {localeSwitchLabels[locale]}</span>}
             </a>
           </span>
         );

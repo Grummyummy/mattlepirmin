@@ -23,7 +23,7 @@ export function Footer({ locale, dict }: Props) {
             {sections.map((s, i) => (
               <li key={s.id}>
                 <Link href={`/${locale}#${s.id}`} className="group/f flex items-baseline gap-2 py-1">
-                  <Label className="transition-colors group-hover/f:text-lime">{pad(i + 1)}</Label>
+                  <Label className="transition-colors group-hover/f:text-accent-fg">{pad(i + 1)}</Label>
                   <span className="text-sm">{dict.nav[s.key]}</span>
                 </Link>
               </li>
@@ -31,19 +31,19 @@ export function Footer({ locale, dict }: Props) {
           </ol>
         </nav>
 
-        <p aria-hidden className="mt-20 select-none text-[clamp(3rem,13.2vw,15.5rem)] leading-[0.8] text-bone">
+        <p aria-hidden className="mt-20 select-none text-[clamp(3rem,13.2vw,13.5rem)] leading-[0.8] text-fg">
           <Wordmark />
         </p>
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t hairline py-6">
-          <Label>© {range} {site.name}</Label>
+          <Label>© {range} {site.name} — {dict.footer.rights}</Label>
           <Label>{dict.footer.madeWith} ✳</Label>
-          <Link href={`/${locale}/impressum`} className="label text-concrete-light transition-colors hover:text-lime">
+          <Link href={`/${locale}/impressum`} className="label text-muted transition-colors hover:text-accent-fg">
             {dict.footer.imprint}
           </Link>
-          <Link href={`/${locale}/datenschutz`} className="label text-concrete-light transition-colors hover:text-lime">
+          <Link href={`/${locale}/datenschutz`} className="label text-muted transition-colors hover:text-accent-fg">
             {dict.footer.privacy}
           </Link>
-          <a href="#top" className="label ml-auto text-concrete-light transition-colors hover:text-lime">
+          <a href="#top" className="label ml-auto text-muted transition-colors hover:text-accent-fg">
             {dict.a11y.backToTop} ↑
           </a>
         </div>

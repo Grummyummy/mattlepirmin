@@ -77,6 +77,7 @@ export const privacy: Record<Locale, LegalPage> = {
         body: [
           "Es werden keine Tracking- oder Analyse-Cookies verwendet.",
           "Wenn du die Sprache manuell wechselst, wird ein technisch notwendiges Cookie („NEXT_LOCALE“) gesetzt, das sich deine Sprachwahl für ein Jahr merkt.",
+          "Wählst du hell oder dunkel, wird diese Einstellung im Speicher deines Browsers (localStorage, „pm-theme“) abgelegt. Für die Dauer einer Browser-Sitzung merkt sich die Seite außerdem (sessionStorage, „pm-loaded“), dass der Ladebildschirm bereits gezeigt wurde. Beides verlässt dein Gerät nicht.",
         ],
       },
       {
@@ -112,6 +113,7 @@ export const privacy: Record<Locale, LegalPage> = {
         body: [
           "No tracking or analytics cookies are used.",
           "If you switch the language manually, a technically necessary cookie (“NEXT_LOCALE”) remembers your choice for one year.",
+          "If you choose light or dark mode, that setting is kept in your browser’s storage (localStorage, “pm-theme”). For the length of a browser session the site also remembers (sessionStorage, “pm-loaded”) that the loading screen has already been shown. Neither leaves your device.",
         ],
       },
       {

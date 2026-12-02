@@ -6,8 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { Sculpture } from "./Sculpture";
 import { bindHeroInput, heroInput } from "./input";
+import { signalHeroReady } from "@/components/motion/loading";
 
 type Props = {
+  theme: "dark" | "light";
   /** Element that receives pointer events (the hero section) so text above the canvas stays selectable. */
   eventSource: HTMLElement;
   quality: "high" | "low";
@@ -22,7 +24,9 @@ type Card = { position: [number, number, number]; scale: [number, number]; color
  * Cards are rendered once into a PMREM environment map (no HDRI download, no drei <Environment>,
  * which would also pull in HDR/EXR loaders we never use).
  */
-const CARDS: Card[] = [
+type StudioSetup = { background: string; cards: Card[]; exposure: number };
+
+const DARK_CARDS: Card[] = [
   // Key: big soft card overhead
   { position: [0, 6, 0], scale: [12, 6], color: "#f0efea", intensity: 5 },
   // Strip lights — the crisp highlight lines along the creases
@@ -36,16 +40,39 @@ const CARDS: Card[] = [
   { position: [0, -6, 1], scale: [12, 5], color: "#c9ccc6", intensity: 1.2 },
 ];
 
-function Studio({ animate }: { animate: boolean }) {
+/**
+ * Light theme: a bright, bone-coloured room. The chrome becomes polished silver on paper instead of
+ * a dark mirror — the strips flip to dark "negative" cards so the creases still read as lines.
+ */
+const LIGHT_CARDS: Card[] = [
+  { position: [0, 6, 0], scale: [12, 5], color: "#ffffff", intensity: 3 },
+  { position: [-6, 1.5, 1], scale: [0.9, 14], color: "#0c0c0c", intensity: 1 },
+  { position: [6, -0.5, 2], scale: [0.6, 14], color: "#141414", intensity: 1 },
+  { position: [0, 0, -8], scale: [20, 12], color: "#d6d5cf", intensity: 1 },
+  { position: [-5, -3, -4], scale: [0.3, 9], color: "#7fb81f", intensity: 1.8 },
+  { position: [4, 3, 5], scale: [3, 3], color: "#ffffff", intensity: 2.5 },
+  { position: [0, -6, 1], scale: [12, 5], color: "#3c3c3a", intensity: 1 },
+];
+
+const STUDIO: Record<"dark" | "light", StudioSetup> = {
+  dark: { background: "#070707", cards: DARK_CARDS, exposure: 1.05 },
+  light: { background: "#7d7c77", cards: LIGHT_CARDS, exposure: 1 },
+};
+
+function Studio({ animate, theme }: { animate: boolean; theme: "dark" | "light" }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
+  const invalidate = useThree((s) => s.invalidate);
 
+  // Rebuilt when the theme changes — one PMREM render, a few ms.
   useEffect(() => {
+    const setup = STUDIO[theme];
+    gl.toneMappingExposure = setup.exposure;
     const studio = new THREE.Scene();
-    studio.background = new THREE.Color("#070707");
+    studio.background = new THREE.Color(setup.background);
     const plane = new THREE.PlaneGeometry(1, 1);
     const materials: THREE.Material[] = [];
-    for (const card of CARDS) {
+    for (const card of setup.cards) {
       const material = new THREE.MeshBasicMaterial({
         color: new THREE.Color(card.color).multiplyScalar(card.intensity),
         side: THREE.DoubleSide,
@@ -64,11 +91,12 @@ function Studio({ animate }: { animate: boolean }) {
     pmrem.dispose();
     plane.dispose();
     materials.forEach((m) => m.dispose());
+    invalidate();
     return () => {
       if (scene.environment === target.texture) scene.environment = null;
       target.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, theme, invalidate]);
 
   // The env map is rendered once; rotating it (not re-rendering it) makes reflections glide for free.
   useFrame(({ scene }, dt) => {
@@ -92,7 +120,13 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-export default function HeroScene({ eventSource, quality, reducedMotion, onReady }: Props) {
+/**
+ * The loading screen waits for this chunk (three.js) to arrive — a real asset — but not for the
+ * shader compile / first frame: that can take seconds on slow phones, and the canvas fades in by itself.
+ */
+if (typeof window !== "undefined") signalHeroReady();
+
+export default function HeroScene({ theme, eventSource, quality, reducedMotion, onReady }: Props) {
   const [dpr, setDpr] = useState<number>(quality === "high" ? 1.75 : 1.5);
   const [visible, setVisible] = useState(true);
 
@@ -117,7 +151,6 @@ export default function HeroScene({ eventSource, quality, reducedMotion, onReady
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
       }}
     >
       <PerformanceMonitor
@@ -125,8 +158,8 @@ export default function HeroScene({ eventSource, quality, reducedMotion, onReady
         onDecline={() => setDpr((d) => Math.max(1, d - 0.35))}
         onIncline={() => setDpr((d) => Math.min(quality === "high" ? 1.75 : 1.5, d + 0.25))}
       />
-      <Studio animate={!reducedMotion} />
-      <Sculpture quality={quality} reducedMotion={reducedMotion} />
+      <Studio animate={!reducedMotion} theme={theme} />
+      <Sculpture quality={quality} reducedMotion={reducedMotion} theme={theme} />
       <ReadySignal onReady={onReady} />
     </Canvas>
   );

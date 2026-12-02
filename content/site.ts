@@ -9,8 +9,8 @@ export type Verifiable<T> = { value: T; verified: boolean };
 
 export const site = {
   name: "Pirmin Mattle",
-  /** Brand mark after the wordmark. "®" only if the mark is actually registered — otherwise use "✳". */
-  brandMark: "®",
+  /** Optional mark after the wordmark (e.g. "✳"). Empty = none. Use "®" only for a registered trademark. */
+  brandMark: "",
   shortName: "PM",
   /** Taken from the current schirmin.com — not yet confirmed. */
   email: { value: "hello@pirminmattle.com", verified: false } satisfies Verifiable<string>,
@@ -29,10 +29,11 @@ export const siteUrl = (
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
 ).replace(/\/$/, "");
 
-/** Section ids used by the navigation, anchors and the language switch. */
+/** Menu entries → section ids. The Quote section is deliberately not a menu item. */
 export const sections = [
+  { id: "top", key: "home" },
   { id: "work", key: "work" },
+  { id: "journey", key: "journey" },
   { id: "about", key: "about" },
-  { id: "experiments", key: "experiments" },
   { id: "contact", key: "contact" },
 ] as const;

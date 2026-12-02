@@ -17,7 +17,7 @@ type Props = {
 const tones: Record<Extract<Media, { kind: "placeholder" }>["tone"], string> = {
   chrome:
     "bg-[radial-gradient(120%_90%_at_30%_20%,#e9e8e2_0%,#8b8b87_18%,#1b1b1a_42%,#5d5d5a_58%,#0d0d0d_80%)] text-bone",
-  lime: "bg-obsidian-2 text-bone [background-image:linear-gradient(rgb(184_243_74/0.18)_1px,transparent_1px),linear-gradient(90deg,rgb(184_243_74/0.18)_1px,transparent_1px)] [background-size:48px_48px]",
+  lime: "bg-[#171716] text-bone [background-image:linear-gradient(rgb(184_243_74/0.18)_1px,transparent_1px),linear-gradient(90deg,rgb(184_243_74/0.18)_1px,transparent_1px)] [background-size:48px_48px]",
   concrete: "bg-[linear-gradient(160deg,#3a3a38_0%,#1a1a19_55%,#0f0f0f_100%)] text-bone",
   bone: "bg-bone-2 text-obsidian",
 };
@@ -32,7 +32,7 @@ export function MediaFrame({ media, locale, placeholderLabel, index, sizes = "10
   if (media.kind === "placeholder") {
     return (
       <div
-        className={`grain relative overflow-hidden ${tones[media.tone]} ${className}`}
+        className={`grain relative overflow-hidden outline -outline-offset-1 outline-line ${tones[media.tone]} ${className}`}
         style={{ aspectRatio: ratio }}
         role="img"
         aria-label={`${placeholderLabel} ${ratio.replace("/", ":")}`}
@@ -54,14 +54,14 @@ export function MediaFrame({ media, locale, placeholderLabel, index, sizes = "10
 
   if (media.kind === "image") {
     return (
-      <div className={`relative overflow-hidden bg-obsidian-2 ${className}`} style={{ aspectRatio: ratio }}>
+      <div className={`relative overflow-hidden bg-bg-2 ${className}`} style={{ aspectRatio: ratio }}>
         <Image src={media.src} alt={media.alt[locale]} fill sizes={sizes} priority={priority} className="object-cover" />
       </div>
     );
   }
 
   return (
-    <div className={`relative overflow-hidden bg-obsidian-2 ${className}`} style={{ aspectRatio: ratio }}>
+    <div className={`relative overflow-hidden bg-bg-2 ${className}`} style={{ aspectRatio: ratio }}>
       <video
         src={media.src}
         poster={media.poster}

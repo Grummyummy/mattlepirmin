@@ -20,7 +20,7 @@ export function Contact({ locale, t }: Props) {
 
   return (
     <section id="contact" data-section aria-labelledby="contact-title" className="container-page pb-(--spacing-section) pt-(--spacing-section)">
-      <SectionHeader index="04" label={c.label} />
+      <SectionHeader index="05" label={c.label} />
 
       <Reveal as="p" className="mt-16">
         <Label tone="accent">✳ {c.eyebrow}</Label>
@@ -38,7 +38,7 @@ export function Contact({ locale, t }: Props) {
           <div className="border-t hairline pt-3">
             <Label as="dt">{c.email}</Label>
             <dd className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4">
-              <a href={`mailto:${email}`} className="font-display text-title transition-colors hover:text-lime">
+              <a href={`mailto:${email}`} className="font-display text-title transition-colors hover:text-accent-fg">
                 {email}
               </a>
               <CopyButton value={email} label={c.copy} done={c.copied} />
@@ -60,7 +60,7 @@ export function Contact({ locale, t }: Props) {
                   ))}
                 </ul>
               ) : (
-                <span className="text-concrete-light">— {c.socialsPlaceholder}</span>
+                <span className="text-muted">— {c.socialsPlaceholder}</span>
               )}
             </dd>
           </div>

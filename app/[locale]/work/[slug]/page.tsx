@@ -57,6 +57,7 @@ export default async function CaseStudy({ params }: PageProps<"/[locale]/work/[s
   const chapters: { key: keyof Project["story"]; label: string }[] = [
     { key: "context", label: cs.context },
     { key: "objective", label: cs.objective },
+    { key: "contribution", label: cs.contribution },
     { key: "process", label: cs.process },
     { key: "decisions", label: cs.decisions },
     { key: "result", label: cs.result },
@@ -74,7 +75,7 @@ export default async function CaseStudy({ params }: PageProps<"/[locale]/work/[s
       {/* Title */}
       <header className="container-page">
         <div className="flex items-center gap-4">
-          <Link href={`/${locale}#work`} className="label text-concrete-light transition-colors hover:text-lime">
+          <Link href={`/${locale}#work`} className="label text-muted transition-colors hover:text-accent-fg">
             ← {cs.back}
           </Link>
           <Label className="ml-auto">
@@ -92,7 +93,7 @@ export default async function CaseStudy({ params }: PageProps<"/[locale]/work/[s
           {meta.map((m) => (
             <div key={m.label}>
               <Label as="dt">{m.label}</Label>
-              <dd className="mt-2 text-bone">{m.value ?? <span className="text-concrete-light">— {t.common.placeholder}</span>}</dd>
+              <dd className="mt-2 text-fg">{m.value ?? <span className="text-muted">— {t.common.placeholder}</span>}</dd>
             </div>
           ))}
         </Reveal>
@@ -120,7 +121,7 @@ export default async function CaseStudy({ params }: PageProps<"/[locale]/work/[s
                   <Label tone="accent">{pad(i + 1)}</Label>
                   <h3 className="label">{c.label}</h3>
                 </div>
-                <p className={`col-span-4 md:col-span-7 md:col-start-5 ${body ? "text-lead" : "text-concrete-light"}`}>
+                <p className={`col-span-4 md:col-span-7 md:col-start-5 ${body ? "text-lead" : "text-muted"}`}>
                   {body ?? cs.placeholderBody}
                 </p>
               </Reveal>
@@ -150,17 +151,17 @@ export default async function CaseStudy({ params }: PageProps<"/[locale]/work/[s
       ) : null}
 
       {/* Tech */}
-      <section aria-labelledby="tech" className="container-page pb-(--spacing-section)">
+      <section aria-labelledby="tools" className="container-page pb-(--spacing-section)">
         <SectionHeader index="C" label={cs.technologies} />
-        <h2 id="tech" className="sr-only">{cs.technologies}</h2>
-        {project.tech.length ? (
+        <h2 id="tools" className="sr-only">{cs.technologies}</h2>
+        {project.tools.length ? (
           <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 font-display text-title">
-            {project.tech.map((x) => (
+            {project.tools.map((x) => (
               <li key={x}>{x}</li>
             ))}
           </ul>
         ) : (
-          <p className="mt-10 text-concrete-light">— {t.common.placeholder}</p>
+          <p className="mt-10 text-muted">— {t.common.placeholder}</p>
         )}
       </section>
 
@@ -172,7 +173,7 @@ export default async function CaseStudy({ params }: PageProps<"/[locale]/work/[s
       >
         <div className="container-page">
           <Label>{cs.next} →</Label>
-          <p className="mt-6 font-display text-display transition-colors duration-(--duration-base) group-hover/next:text-lime">
+          <p className="mt-6 font-display text-display transition-colors duration-(--duration-base) group-hover/next:text-accent-fg">
             {next.title[locale]}
           </p>
         </div>
